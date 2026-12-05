@@ -7,6 +7,10 @@ data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+!data/raw/*.dvc
+!data/raw/.gitignore
+!data/processed/*.dvc
+!data/processed/.gitignore
 models/*
 !models/.gitkeep
 outputs/*
@@ -15,3 +19,9 @@ outputs/*
 .vscode/
 *.swp
 .DS_Store
+
+/mlruns/
+/dvc-store/
+/.pytest_cache/
+/.ruff_cache/
+/mlruns-artifacts/

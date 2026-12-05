@@ -1,0 +1,9 @@
+base: config.yaml
+train:
+  learning_rate: 0.05
+  n_estimators: 80
+  max_depth: 2
+  model_path: models/light.joblib
+  metrics_path: outputs/light.json
+predict:
+  predictions_path: outputs/light-predictions.csv

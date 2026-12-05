@@ -1,28 +1,32 @@
-# Customer Churn ML Pipeline
+# Классификация оттока пользователей — практическая работа 2
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![uv](https://img.shields.io/badge/Package%20Manager-uv-purple.svg)](https://github.com/astral-sh/uv)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+Продолжение ML-пайплайна из ПР1. Данные синтетические. Git хранит код, конфигурации, lock-файл и три указателя DVC. Каталог `dvc-store/` в архиве — переносимое локальное DVC-хранилище двух версий данных. Каталоги `mlruns/` и `mlruns-artifacts/` содержат результаты трёх выполненных запусков, включая конфигурации, метрики и модели.
 
-Воспроизводимый модульный пайплайн машинного обучения для задачи классификации оттока клиентов. Проект построен по стандартам инженерной разработки (Production/MLOps): зависимости изолированы через `uv`, параметры вынесены в `YAML`, а исполнение стадий оркестрируется единым Bash-скриптом.
+## Установка и восстановление
 
----
-Архитектура
+В корне проекта требуются Git, Python 3.12 и uv.
 
-```text
-ml-project/
-├── configs/
-│   └── config.yaml          # Гиперпараметры и пути к данным/артефактам
-├── data/
-│   ├── raw/                 # Исходный сырой датасет
-│   └── processed/           # Разделенные выборки (train.csv, test.csv)
-├── models/                  # Сохраненная сериализованная модель (.joblib)
-├── outputs/                 # Метрики качества (metrics.json) и предсказания (predictions.csv)
-├── src/
-│   ├── data.py              # Генерация и разбиение выборки
-│   ├── train.py             # Обучение GradientBoostingClassifier
-│   └── predict.py           # Инференс модели на отложенных данных
-├── .gitignore               # Исключение артефактов и окружения из Git
-├── pyproject.toml           # Декларативное описание зависимостей проекта
-├── run.sh                   # Bash-оркестратор стадий пайплайна
-└── uv.lock                  # Зафиксированные версии пакетов
+```shell
+uv sync --locked
+uv run dvc pull
+uv run dvc status
+uv run ruff check .
+uv run pytest -q
+```
+
+Теги `data-v1` и `data-v2` отмечают версии с 2000 и 2400 строками. Для восстановления, например, выполните `git switch --detach data-v1`, затем `uv run dvc pull`. Вернуться к экспериментам можно через `git switch pr2-experiments` и `uv run dvc pull`. Сырые данные и обе производные выборки приводятся к версии выбранного коммита. Для регистрации новой версии выполните `uv run python -m src.data --samples 2600`, обновите `data.n_samples` в YAML до 2600, затем выполните `uv run dvc add data/raw/dataset.csv data/processed/train.csv data/processed/test.csv`, `uv run dvc push` и зафиксируйте обновлённые указатели и YAML в Git.
+
+## Эксперименты и проверка качества
+
+```shell
+uv run python -m src.train --config configs/config.yaml
+uv run python -m src.train --config configs/light.yaml
+uv run python -m src.train --config configs/extended.yaml
+uv run mlflow ui --backend-store-uri ./mlruns --host 127.0.0.1 --port 5000
+```
+
+Откройте localhost:5000 и эксперимент `churn-pr2`. Основная метрика отбора — `val_roc_auc`. Модель обучается на 80% файла train.csv и проверяется на оставшихся 20%. Разбиение стратифицировано и одинаково для всех запусков. Тестовая выборка применяется после выбора модели. Запустите `uv run python -m src.predict --config` с путём к YAML победителя, чтобы получить прогноз и тестовые метрики. Копии моделей и разрешённых YAML доступны в артефактах запусков MLflow. `run.sh` даёт эквивалентные команды для Bash. Его режим `all` восстанавливает зафиксированные данные, обучает модель и выполняет инференс для одного конфига.
+
+Перед обучением программа сверяет содержимое CSV с MD5 из указателей DVC и требует чистое рабочее дерево Git. MLflow хранит Git SHA, три MD5 DVC, гиперпараметры и метрики обучения и валидации. Python logging сообщает о штатных шагах на INFO, об отсутствии целевой колонки при инференсе на WARNING и о сбое команды на ERROR. `outputs/` и `models/` используются для локальных результатов, а копии моделей и метрик каждого запуска сохраняются в MLflow.
+
+Журнал проверок и итог тестирования победителя входят в папку `evidence/` в корне архива, рядом с папкой проекта.

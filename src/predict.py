@@ -1,44 +1,50 @@
-import argparse
-import yaml
+import logging
+
 import joblib
 import pandas as pd
 from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
 
-def run_prediction(config_path: str):
-    with open(config_path, "r") as f:
-        cfg = yaml.safe_load(f)
+from src.common import load_config, output_path, run_cli
 
-    predict_cfg = cfg["predict"]
-    model_cfg = cfg["train"]
+LOGGER = logging.getLogger(__name__)
 
-    print(f"Loading model from {model_cfg['model_path']}...")
-    model = joblib.load(model_cfg["model_path"])
 
-    print(f"Loading inference data from {predict_cfg['input_path']}...")
-    test_df = pd.read_csv(predict_cfg["input_path"])
-    
-    if "target" in test_df.columns:
-        X_test = test_df.drop(columns=["target"])
-        y_test = test_df["target"]
-    else:
-        X_test = test_df
-        y_test = None
+def make_predictions(model, features):
+    return pd.DataFrame({
+        "prediction": model.predict(features),
+        "probability": model.predict_proba(features)[:, 1],
+    })
 
-    preds = model.predict(X_test)
-    probs = model.predict_proba(X_test)[:, 1]
 
-    result_df = pd.DataFrame({"prediction": preds, "probability": probs})
-    result_df.to_csv(predict_cfg["predictions_path"], index=False)
-    print(f"Predictions saved to {predict_cfg['predictions_path']} (count: {len(result_df)})")
+def score_predictions(labels, predictions, prefix):
+    return {
+        f"{prefix}_accuracy": accuracy_score(labels, predictions["prediction"]),
+        f"{prefix}_f1": f1_score(labels, predictions["prediction"], zero_division=0),
+        f"{prefix}_roc_auc": roc_auc_score(labels, predictions["probability"]),
+    }
 
-    if y_test is not None:
-        acc = accuracy_score(y_test, preds)
-        f1 = f1_score(y_test, preds)
-        roc = roc_auc_score(y_test, probs)
-        print(f"Test Evaluation Metrics -> Accuracy: {acc:.4f}, F1: {f1:.4f}, ROC-AUC: {roc:.4f}")
+
+def quality_metrics(model, data, prefix):
+    predictions = make_predictions(model, data.drop(columns="target"))
+    return score_predictions(data["target"], predictions, prefix)
+
+
+def run_prediction(config_path):
+    cfg = load_config(config_path)
+    model = joblib.load(cfg["train"]["model_path"])
+    data = pd.read_csv(cfg["predict"]["input_path"])
+    predictions = make_predictions(model, data.drop(columns="target", errors="ignore"))
+    path = output_path(cfg["predict"]["predictions_path"])
+    predictions.to_csv(path, index=False)
+    LOGGER.info("Saved %d predictions to %s", len(predictions), path)
+    if "target" not in data:
+        LOGGER.warning("Input has no target column. Test metrics are unavailable")
+        return None
+    metrics = score_predictions(data["target"], predictions, "test")
+    LOGGER.info("Test accuracy=%.6f, F1=%.6f, ROC-AUC=%.6f",
+                metrics["test_accuracy"], metrics["test_f1"], metrics["test_roc_auc"])
+    return metrics
+
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--config", type=str, default="configs/config.yaml")
-    args = parser.parse_args()
-    run_prediction(args.config)
+    run_cli(run_prediction)

@@ -1,0 +1,9 @@
+base: config.yaml
+train:
+  learning_rate: 0.05
+  n_estimators: 220
+  max_depth: 4
+  model_path: models/extended.joblib
+  metrics_path: outputs/extended.json
+predict:
+  predictions_path: outputs/extended-predictions.csv

@@ -8,13 +8,12 @@
 
 ```shell
 uv sync --locked
-uv run dvc pull
-uv run dvc status
+uv run dvc pull data/raw/dataset.csv.dvc data/processed/train.csv.dvc data/processed/test.csv.dvc
 uv run ruff check .
 uv run pytest -q
 ```
 
-Теги `data-v1` и `data-v2` отмечают версии с 2000 и 2400 строками. Для восстановления, например, выполните `git switch --detach data-v1`, затем `uv run dvc pull`. Вернуться к экспериментам можно через `git switch pr2-experiments` и `uv run dvc pull`. Сырые данные и обе производные выборки приводятся к версии выбранного коммита. Для регистрации новой версии выполните `uv run python -m src.data --samples 2600`, обновите `data.n_samples` в YAML до 2600, затем выполните `uv run dvc add data/raw/dataset.csv data/processed/train.csv data/processed/test.csv`, `uv run dvc push` и зафиксируйте обновлённые указатели и YAML в Git.
+Теги `data-v1` и `data-v2` отмечают версии с 2000 и 2400 строками. Для восстановления, например, выполните `git switch --detach data-v1`, затем команду dvc pull из блока выше. Вернуться к экспериментам можно через `git switch pr2-experiments` и ту же команду dvc pull. Сырые данные и обе производные выборки приводятся к версии выбранного коммита. Для регистрации новой версии выполните `uv run python -m src.data --samples 2600`, обновите `data.n_samples` в YAML до 2600, затем выполните `uv run dvc add data/raw/dataset.csv data/processed/train.csv data/processed/test.csv`, `uv run dvc push data/raw/dataset.csv.dvc data/processed/train.csv.dvc data/processed/test.csv.dvc` и зафиксируйте обновлённые указатели и YAML в Git.
 
 ## Эксперименты и проверка качества
 

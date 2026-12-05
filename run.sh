@@ -10,7 +10,7 @@ case "$stage" in
     train) uv run --locked python -m src.train --config "$config" ;;
     predict) uv run --locked python -m src.predict --config "$config" ;;
     all)
-        uv run --locked dvc pull
+        uv run --locked dvc pull data/raw/dataset.csv.dvc data/processed/train.csv.dvc data/processed/test.csv.dvc
         uv run --locked python -m src.train --config "$config"
         uv run --locked python -m src.predict --config "$config"
         ;;

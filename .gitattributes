@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.csv -text
+dvc-store/** -text -diff
+evidence/extended-predictions.csv text eol=lf

@@ -21,7 +21,6 @@ outputs/*
 .DS_Store
 
 /mlruns/
-/dvc-store/
 /.pytest_cache/
 /.ruff_cache/
 /mlruns-artifacts/

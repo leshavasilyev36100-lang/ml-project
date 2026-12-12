@@ -1,0 +1,6 @@
+artifact_location: ./mlruns-artifacts
+creation_time: 1796463570786
+experiment_id: '922533933888976160'
+last_update_time: 1796463570786
+lifecycle_stage: active
+name: churn-pr2

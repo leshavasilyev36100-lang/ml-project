@@ -1,0 +1,74 @@
+{
+  "versions": {
+    "data-v1": {
+      "revision": "418f99207c3f564ca1540e9f7d24cb5dc9568894",
+      "files": {
+        "data/raw/dataset.csv": {
+          "rows": 2000,
+          "md5": "c4a8eed26cc2c28594d8da644e4eed3e"
+        },
+        "data/processed/train.csv": {
+          "rows": 1600,
+          "md5": "0f600070bd2216de7e8548ca23176e66"
+        },
+        "data/processed/test.csv": {
+          "rows": 400,
+          "md5": "e210620f84454056c3e7b03288ae54a6"
+        }
+      }
+    },
+    "data-v2": {
+      "revision": "c59ecae71c5903432ad19882c6d3b08962fc74c0",
+      "files": {
+        "data/raw/dataset.csv": {
+          "rows": 2400,
+          "md5": "a765f5541cdfad6723d493d7b22dd01c"
+        },
+        "data/processed/train.csv": {
+          "rows": 1920,
+          "md5": "0cb4c54a5ac6a9b561b70c6e2bb93db7"
+        },
+        "data/processed/test.csv": {
+          "rows": 480,
+          "md5": "c420923558453f8f808bf2647e5d1560"
+        }
+      }
+    }
+  },
+  "runs": {
+    "config": {
+      "run_id": "779f3458ec5549b8a5aca1793f394434",
+      "train_accuracy": 0.9720052083333334,
+      "train_f1": 0.9718770438194899,
+      "train_roc_auc": 0.9962098799131265,
+      "val_accuracy": 0.9114583333333334,
+      "val_f1": 0.9095744680851063,
+      "val_roc_auc": 0.9702962239583334
+    },
+    "light": {
+      "run_id": "08f00b8fbab94a7387fc18072a233f1b",
+      "train_accuracy": 0.8854166666666666,
+      "train_f1": 0.8829787234042553,
+      "train_roc_auc": 0.9532834426599167,
+      "val_accuracy": 0.8723958333333334,
+      "val_f1": 0.8707124010554089,
+      "val_roc_auc": 0.9453938802083333
+    },
+    "extended": {
+      "run_id": "78fdffcb936442749396088049d11945",
+      "train_accuracy": 0.994140625,
+      "train_f1": 0.9941368078175896,
+      "train_roc_auc": 0.9998914928715903,
+      "val_accuracy": 0.9270833333333334,
+      "val_f1": 0.925531914893617,
+      "val_roc_auc": 0.9763454861111112
+    }
+  },
+  "winner": "extended",
+  "test": {
+    "test_accuracy": 0.9291666666666667,
+    "test_f1": 0.9260869565217391,
+    "test_roc_auc": 0.9761111111111112
+  },
+  "test_rows": 480
+}

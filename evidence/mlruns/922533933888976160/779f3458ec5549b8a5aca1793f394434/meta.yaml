@@ -1,0 +1,15 @@
+artifact_uri: ./mlruns-artifacts/779f3458ec5549b8a5aca1793f394434/artifacts
+end_time: 1796463572925
+entry_point_name: ''
+experiment_id: '922533933888976160'
+lifecycle_stage: active
+run_id: 779f3458ec5549b8a5aca1793f394434
+run_name: config
+run_uuid: 779f3458ec5549b8a5aca1793f394434
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1796463571451
+status: 3
+tags: []
+user_id: pr2
